@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DecodeLabs Nerves Dashboard - API Playground</title>
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0f1d;
+      --bg-card: #131a2e;
+      --bg-input: #1a233d;
+      --border-color: #243257;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      
+      --get-color: #10b981;
+      --post-color: #3b82f6;
+      --put-color: #f59e0b;
+      --delete-color: #ef4444;
+      
+      --font-sans: 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0e162d 0%, #1e294b 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.5rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .logo-container {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: white;
+      box-shadow: 0 4px 10px rgba(59, 130, 246, 0.4);
+    }
+
+    .brand-title h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .brand-title p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      padding: 0.4rem 0.8rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .status-indicator {
+      width: 8px;
+      height: 8px;
+      background-color: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    .dashboard-container {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: 0;
+    }
+
+    /* Sidebar controls */
+    .sidebar {
+      background-color: #0d1326;
+      border-right: 1px solid var(--border-color);
+      padding: 1.5rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .input-group label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .input-field {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .input-field:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      gap: 0.5rem;
+    }
+
+    .btn-primary { background-color: var(--primary); color: white; }
+    .btn-primary:hover { background-color: var(--primary-hover); }
+    
+    .btn-secondary { background-color: var(--border-color); color: var(--text-main); }
+    .btn-secondary:hover { background-color: rgba(36, 50, 87, 1.5); }
+
+    .btn-danger { background-color: var(--delete-color); color: white; }
+    .btn-danger:hover { opacity: 0.9; }
+
+    .token-preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    /* Circuit Breaker Status Widget */
+    .cb-stats {
+      font-size: 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .cb-stat-row {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dashed rgba(36, 50, 87, 0.5);
+      padding-bottom: 0.3rem;
+    }
+
+    .cb-stat-val {
+      font-family: var(--font-mono);
+      font-weight: 600;
+    }
+
+    .state-badge {
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .state-CLOSED { background-color: rgba(16, 185, 129, 0.15); color: var(--accent); border: 1px solid var(--accent); }
+    .state-OPEN { background-color: rgba(239, 68, 68, 0.15); color: var(--delete-color); border: 1px solid var(--delete-color); }
+    .state-HALF-OPEN { background-color: rgba(245, 158, 11, 0.15); color: var(--put-color); border: 1px solid var(--put-color); }
+
+    /* Main Area layout */
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      min-height: 0;
+      background-color: #101627;
+    }
+
+    /* Endpoints list */
+    .endpoints-panel {
+      padding: 2rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      border-left: 4px solid var(--primary);
+      padding-left: 0.75rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .endpoint-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      position: relative;
+    }
+
+    .endpoint-card:hover {
+      border-color: #3b82f690;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .endpoint-card.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 12px rgba(59, 130, 246, 0.25);
+    }
+
+    .endpoint-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .method-badge {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      min-width: 65px;
+      text-align: center;
+      color: white;
+    }
+
+    .method-GET { background-color: var(--get-color); }
+    .method-POST { background-color: var(--post-color); }
+    .method-PUT { background-color: var(--put-color); }
+    .method-DELETE { background-color: var(--delete-color); }
+
+    .endpoint-path {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    .endpoint-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .endpoint-details {
+      border-top: 1px solid var(--border-color);
+      padding-top: 0.75rem;
+      display: none;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .endpoint-card.active .endpoint-details {
+      display: flex;
+    }
+
+    .params-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+    }
+
+    .params-table th, .params-table td {
+      padding: 0.4rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(36, 50, 87, 0.5);
+    }
+
+    .params-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .params-table input {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.25rem 0.4rem;
+      border-radius: 4px;
+      width: 100%;
+      font-family: var(--font-mono);
+    }
+
+    .req-body-area {
+      background-color: #0a0f1d;
+      border: 1px solid var(--border-color);
+      color: #38bdf8;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.5rem;
+      border-radius: 6px;
+      resize: vertical;
+      min-height: 80px;
+      outline: none;
+    }
+
+    /* Response Console Panel */
+    .console-panel {
+      background-color: #0b0f19;
+      border-left: 1px solid var(--border-color);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      overflow-y: auto;
+    }
+
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.75rem;
+    }
+
+    .console-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .http-response-status {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+    }
+
+    .status-2xx { background-color: rgba(16, 185, 129, 0.15); color: var(--accent); border: 1px solid var(--accent); }
+    .status-4xx { background-color: rgba(245, 158, 11, 0.15); color: var(--put-color); border: 1px solid var(--put-color); }
+    .status-5xx { background-color: rgba(239, 68, 68, 0.15); color: var(--delete-color); border: 1px solid var(--delete-color); }
+
+    .console-output {
+      background-color: #05070f;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1rem;
+      flex: 1;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      overflow: auto;
+      color: #10b981;
+      white-space: pre-wrap;
+    }
+
+    .console-output.error {
+      color: var(--delete-color);
+    }
+
+    .console-output.empty {
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+    }
+
+    .console-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .console-meta-item {
+      background-color: var(--bg-card);
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+    }
+
+    .console-meta-val {
+      color: var(--text-main);
+      font-weight: 600;
+      margin-top: 0.15rem;
+    }
+
+    footer {
+      background-color: #05070e;
+      border-top: 1px solid var(--border-color);
+      padding: 1rem 2rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-section">
+      <div class="logo-container">DL</div>
+      <div class="brand-title">
+        <h1>Nerves API Playground</h1>
+        <p>Project 2 • Backend Development & DX Environment</p>
+      </div>
+    </div>
+    
+    <div class="status-badge">
+      <div class="status-indicator"></div>
+      API Server Online
+    </div>
+  </header>
+
+  <div class="dashboard-container">
+    
+    <!-- Sidebar Controls -->
+    <aside class="sidebar">
+      
+      <!-- Authentication Preset Card -->
+      <div class="card">
+        <div class="card-title">Auth Credentials</div>
+        <p style="font-size: 0.75rem; color: var(--text-muted);">Switch between mock users or enter a custom token.</p>
+        
+        <div class="token-preset-grid">
+          <button class="btn btn-secondary" onclick="setPresetAuth('admin')">👑 Admin</button>
+          <button class="btn btn-secondary" onclick="setPresetAuth('user')">👤 User</button>
+        </div>
+        
+        <div class="input-group">
+          <label for="jwt-token">Active JWT Bearer Token</label>
+          <textarea id="jwt-token" class="input-field" rows="4" placeholder="No token active (unauthenticated)"></textarea>
+        </div>
+
+        <div class="input-group">
+          <label for="dev-api-key">Development API Key Header (Bypass)</label>
+          <input type="text" id="dev-api-key" class="input-field" placeholder="None">
+        </div>
+        
+        <button class="btn btn-danger" onclick="clearAuth()">Clear Authentication</button>
+      </div>
+
+      <!-- Circuit Breaker Widget -->
+      <div class="card">
+        <div class="card-title">Resilience Boundary</div>
+        <p style="font-size: 0.75rem; color: var(--text-muted);">Control mock third-party service failures to test the Circuit Breaker.</p>
+        
+        <div class="cb-stats">
+          <div class="cb-stat-row">
+            <span>Circuit State:</span>
+            <span id="circuit-state" class="state-badge state-CLOSED">CLOSED</span>
+          </div>
+          <div class="cb-stat-row">
+            <span>Consecutive Failures:</span>
+            <span id="cb-failures" class="cb-stat-val">0 / 3</span>
+          </div>
+          <div class="cb-stat-row">
+            <span>External Service:</span>
+            <span id="external-health" class="cb-stat-val" style="color: var(--accent);">HEALTHY</span>
+          </div>
+          <div class="cb-stat-row">
+            <span>Cooldown:</span>
+            <span id="cb-cooldown" class="cb-stat-val">0s</span>
+          </div>
+        </div>
+
+        <button id="toggle-external-btn" class="btn btn-primary" onclick="toggleExternalService()">
+          Simulate Service Outage
+        </button>
+      </div>
+      
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      
+      <!-- Endpoints Explorer Panel -->
+      <section class="endpoints-panel">
+        
+        <!-- Category: Auth -->
+        <div>
+          <div class="section-title">Authentication</div>
+          <div class="endpoint-card" onclick="selectEndpoint(this, 'POST', '/api/auth/login')">
+            <div class="endpoint-header">
+              <span class="method-badge method-POST">POST</span>
+              <span class="endpoint-path">/api/auth/login</span>
+            </div>
+            <div class="endpoint-desc">Authenticate email & password. Returns a stateless JWT token.</div>
+            <div class="endpoint-details">
+              <div class="input-group">
+                <label>Request JSON Body</label>
+                <textarea class="req-body-area" id="body-POST-/api/auth/login">{
+  "email": "admin@decodelabs.com",
+  "password": "admin123"
+}</textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category: Users -->
+        <div>
+          <div class="section-title">User Resource Management</div>
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            
+            <div class="endpoint-card" onclick="selectEndpoint(this, 'GET', '/api/users')">
+              <div class="endpoint-header">
+                <span class="method-badge method-GET">GET</span>
+                <span class="endpoint-path">/api/users</span>
+              </div>
+              <div class="endpoint-desc">Fetch all users in the system. Supports optional filtering.</div>
+              <div class="endpoint-details">
+                <table class="params-table">
+                  <thead>
+                    <tr><th>Query Parameter</th><th>Value</th><th>Description</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>search</td><td><input type="text" id="query-GET-/api/users-search" placeholder="e.g. Martina"></td><td>Search name or email</td></tr>
+                    <tr><td>role</td><td><input type="text" id="query-GET-/api/users-role" placeholder="admin or user"></td><td>Filter by user role</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="endpoint-card" onclick="selectEndpoint(this, 'POST', '/api/users')">
+              <div class="endpoint-header">
+                <span class="method-badge method-POST">POST</span>
+                <span class="endpoint-path">/api/users</span>
+              </div>
+              <div class="endpoint-desc">Create a new user profile. Syntactically and semantically validated.</div>
+              <div class="endpoint-details">
+                <div class="input-group">
+                  <label>Request JSON Body</label>
+                  <textarea class="req-body-area" id="body-POST-/api/users">{
+  "name": "Jane Developer",
+  "email": "jane@decodelabs.com",
+  "password": "securepassword123",
+  "profile": {
+    "role": "user",
+    "bio": "Excited to learn REST principles.",
+    "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150"
+  }
+}</textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="endpoint-card" onclick="selectEndpoint(this, 'GET', '/api/users/:id')">
+              <div class="endpoint-header">
+                <span class="method-badge method-GET">GET</span>
+                <span class="endpoint-path">/api/users/:id</span>
+              </div>
+              <div class="endpoint-desc">Fetch a single user profile by their numeric ID.</div>
+              <div class="endpoint-details">
+                <table class="params-table">
+                  <thead>
+                    <tr><th>Route Parameter</th><th>Value</th><th>Description</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>:id</td><td><input type="text" id="param-GET-/api/users/:id-id" value="101"></td><td>Numeric User ID</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="endpoint-card" onclick="selectEndpoint(this, 'PUT', '/api/users/:id')">
+              <div class="endpoint-header">
+                <span class="method-badge method-PUT">PUT</span>
+                <span class="endpoint-path">/api/users/:id</span>
+              </div>
+              <div class="endpoint-desc">Update user information. Authenticated profile owner or admin only.</div>
+              <div class="endpoint-details">
+                <table class="params-table">
+                  <thead>
+                    <tr><th>Route Parameter</th><th>Value</th><th>Description</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>:id</td><td><input type="text" id="param-PUT-/api/users/:id-id" value="102"></td><td>User ID to modify</td></tr>
+                  </tbody>
+                </table>
+                <div class="input-group">
+                  <label>Request JSON Body</label>
+                  <textarea class="req-body-area" id="body-PUT-/api/users/:id">{
+  "name": "Bob updated name",
+  "profile": {
+    "bio": "Experienced backend dev node developer."
+  }
+}</textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="endpoint-card" onclick="selectEndpoint(this, 'DELETE', '/api/users/:id')">
+              <div class="endpoint-header">
+                <span class="method-badge method-DELETE">DELETE</span>
+                <span class="endpoint-path">/api/users/:id</span>
+              </div>
+              <div class="endpoint-desc">Remove a user profile and delete their posts cascade. Admin only.</div>
+              <div class="endpoint-details">
+                <table class="params-table">
+                  <thead>
+                    <tr><th>Route Parameter</th><th>Value</th><th>Description</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>:id</td><td><input type="text" id="param-DELETE-/api/users/:id-id" value="102"></td><td>User ID to delete</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="endpoint-card" onclick="selectEndpoint(this, 'GET', '/api/first-name')">
+              <div class="endpoint-header">
+                <span class="method-badge method-GET">GET</span>
+                <span class="endpoint-path">/api/first-name</span>
+              </div>
+              <div class="endpoint-desc">Helper endpoint. Resolves the first name of the active logged-in user.</div>
+              <div class="endpoint-details">
+                <p style="font-size: 0.75rem; color: var(--text-muted);">Requires active token. Simply triggers request.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Category: Posts -->
+        <div>
+          <div class="section-title">Sub-Resources: Posts</div>
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            
+            <div class="endpoint-card" onclick="selectEndpoint(this, 'GET', '/api/users/:id/posts')">
+              <div class="endpoint-header">
+                <span class="method-badge method-GET">GET</span>
+                <span class="endpoint-path">/api/users/:id/posts</span>
+              </div>
+              <div class="endpoint-desc">Retrieve all posts written by a specific user.</div>
+              <div class="endpoint-details">
+                <table class="params-table">
+                  <thead>
+                    <tr><th>Route Parameter</th><th>Value</th><th>Description</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>:id</td><td><input type="text" id="param-GET-/api/users/:id/posts-id" value="101"></td><td>User ID</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="endpoint-card" onclick="selectEndpoint(this, 'POST', '/api/users/:id/posts')">
+              <div class="endpoint-header">
+                <span class="method-badge method-POST">POST</span>
+                <span class="endpoint-path">/api/users/:id/posts</span>
+              </div>
+              <div class="endpoint-desc">Publish a new post. Authenticated owner of the ID or Admin only.</div>
+              <div class="endpoint-details">
+                <table class="params-table">
+                  <thead>
+                    <tr><th>Route Parameter</th><th>Value</th><th>Description</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>:id</td><td><input type="text" id="param-POST-/api/users/:id/posts-id" value="102"></td><td>Author User ID</td></tr>
+                  </tbody>
+                </table>
+                <div class="input-group">
+                  <label>Request JSON Body</label>
+                  <textarea class="req-body-area" id="body-POST-/api/users/:id/posts">{
+  "title": "A new chapter in development",
+  "content": "Designing resilient structures starts by verifying every incoming communication line."
+}</textarea>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Category: Circuit Breaker -->
+        <div>
+          <div class="section-title">Autonomic Defense Demo</div>
+          <div class="endpoint-card" onclick="selectEndpoint(this, 'GET', '/api/external/simulate')">
+            <div class="endpoint-header">
+              <span class="method-badge method-GET">GET</span>
+              <span class="endpoint-path">/api/external/simulate</span>
+            </div>
+            <div class="endpoint-desc">Executes simulated call to a third-party API protected by a Circuit Breaker.</div>
+            <div class="endpoint-details">
+              <p style="font-size: 0.75rem; color: var(--text-muted);">Trigger this endpoint when the external service is down to watch the circuit breaker trip and recover.</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Interactive Developer Terminal/Console Panel -->
+      <section class="console-panel">
+        
+        <div class="console-header">
+          <div class="console-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+            Console Response
+          </div>
+          <span id="response-status" class="http-response-status" style="display:none;">200 OK</span>
+        </div>
+
+        <div id="console-output" class="console-output empty">
+          Select an endpoint from the explorer panel on the left, fill out any parameters, and click "Send HTTP Request" to execute.
+        </div>
+
+        <div class="console-meta">
+          <div class="console-meta-item">
+            <div class="input-group" style="gap:0">
+              <span style="font-size: 0.7rem; color: var(--text-muted);">Response Code</span>
+              <span id="meta-status" class="console-meta-val">-</span>
+            </div>
+          </div>
+          <div class="console-meta-item">
+            <div class="input-group" style="gap:0">
+              <span style="font-size: 0.7rem; color: var(--text-muted);">Latency</span>
+              <span id="meta-time" class="console-meta-val">-</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="send-request-btn" class="btn btn-primary" style="height: 48px; border-radius: 10px;" onclick="executeActiveRequest()" disabled>
+          ⚡ Send HTTP Request
+        </button>
+
+      </section>
+
+    </main>
+
+  </div>
+
+  <footer>
+    DecodeLabs Industrial Training Kit • Building API Integrity, Security & Reliability (Batch 2026)
+  </footer>
+
+  <script>
+    let activeMethod = '';
+    let activePath = '';
+    
+    // Periodically fetch Circuit Breaker status metrics from server
+    async function updateCircuitBreakerStats() {
+      try {
+        const res = await fetch('/api/external/status');
+        if (res.ok) {
+          const body = await res.json();
+          const stats = body.stats;
+          
+          const badge = document.getElementById('circuit-state');
+          badge.textContent = stats.state;
+          badge.className = 'state-badge state-' + stats.state;
+          
+          document.getElementById('cb-failures').textContent = stats.failureCount + ' / 3';
+          
+          const health = document.getElementById('external-health');
+          if (body.externalServiceShouldFail) {
+            health.textContent = 'DOWN (failing)';
+            health.style.color = 'var(--delete-color)';
+          } else {
+            health.textContent = 'HEALTHY';
+            health.style.color = 'var(--accent)';
+          }
+
+          const toggleBtn = document.getElementById('toggle-external-btn');
+          if (body.externalServiceShouldFail) {
+            toggleBtn.textContent = 'Restore External Service';
+            toggleBtn.className = 'btn btn-secondary';
+          } else {
+            toggleBtn.textContent = 'Simulate Service Outage';
+            toggleBtn.className = 'btn btn-danger';
+          }
+          
+          const cdVal = Math.round(stats.cooldownTimeRemainingMs / 1000);
+          document.getElementById('cb-cooldown').textContent = cdVal > 0 ? cdVal + 's' : '0s';
+        }
+      } catch (e) {
+        console.error('Failed to sync CB stats:', e);
+      }
+    }
+
+    // Initialize polling status
+    setInterval(updateCircuitBreakerStats, 1500);
+    updateCircuitBreakerStats();
+
+    // Toggle the external service simulated health
+    async function toggleExternalService() {
+      try {
+        const res = await fetch('/api/external/toggle', { method: 'POST' });
+        if (res.ok) {
+          updateCircuitBreakerStats();
+        }
+      } catch (e) {
+        alert('Failed to toggle simulated status');
+      }
+    }
+
+    // Set JWT preset keys for instant testing ease
+    function setPresetAuth(role) {
+      if (role === 'admin') {
+        document.getElementById('dev-api-key').value = 'admin-key-preset';
+        document.getElementById('jwt-token').value = 'Development Preset: Admin Role Active';
+      } else {
+        document.getElementById('dev-api-key').value = 'user-key-preset';
+        document.getElementById('jwt-token').value = 'Development Preset: Standard User Role Active';
+      }
+    }
+
+    function clearAuth() {
+      document.getElementById('dev-api-key').value = '';
+      document.getElementById('jwt-token').value = '';
+    }
+
+    // Endpoint Selection mechanism
+    function selectEndpoint(element, method, path) {
+      // Clear previously active selection
+      const cards = document.querySelectorAll('.endpoint-card');
+      cards.forEach(c => c.classList.remove('active'));
+      
+      element.classList.add('active');
+      activeMethod = method;
+      activePath = path;
+      
+      const btn = document.getElementById('send-request-btn');
+      btn.disabled = false;
+      btn.textContent = `⚡ Send ${method} Request`;
+
+      // Reset response terminal state
+      const output = document.getElementById('console-output');
+      output.textContent = `Ready to execute ${method} ${path}.\nModify inputs if needed, then click send below.`;
+      output.className = 'console-output empty';
+      
+      document.getElementById('response-status').style.display = 'none';
+      document.getElementById('meta-status').textContent = '-';
+      document.getElementById('meta-time').textContent = '-';
+    }
+
+    // Execute active endpoint request asynchronously
+    async function executeActiveRequest() {
+      if (!activeMethod || !activePath) return;
+
+      const consoleOutput = document.getElementById('console-output');
+      consoleOutput.textContent = 'Sending HTTP request to server...';
+      consoleOutput.className = 'console-output';
+      
+      const startTime = performance.now();
+      
+      // Parse parameters and body
+      let url = activePath;
+      let bodyData = null;
+
+      // Replace route parameters e.g., :id
+      if (url.includes('/:id')) {
+        const idVal = document.getElementById(`param-${activeMethod}-${activePath}-id`).value;
+        url = url.replace('/:id', `/${idVal}`);
+      }
+
+      // Check if there are query parameters and append
+      const queryParams = [];
+      if (activePath === '/api/users') {
+        const searchVal = document.getElementById('query-GET-/api/users-search').value;
+        const roleVal = document.getElementById('query-GET-/api/users-role').value;
+        if (searchVal) queryParams.push(`search=${encodeURIComponent(searchVal)}`);
+        if (roleVal) queryParams.push(`role=${encodeURIComponent(roleVal)}`);
+      }
+
+      if (queryParams.length > 0) {
+        url += '?' + queryParams.join('&');
+      }
+
+      // Read JSON Body if applicable
+      const bodyTextArea = document.getElementById(`body-${activeMethod}-${activePath}`);
+      if (bodyTextArea) {
+        try {
+          bodyData = JSON.parse(bodyTextArea.value);
+        } catch (e) {
+          consoleOutput.textContent = `Client Syntax Error: Request body is not valid JSON.\n${e.message}`;
+          consoleOutput.className = 'console-output error';
+          return;
+        }
+      }
+
+      // Setup Headers
+      const headers = {
+        'Content-Type': 'application/json'
+      };
+
+      const devApiKey = document.getElementById('dev-api-key').value;
+      if (devApiKey) {
+        headers['x-api-key'] = devApiKey;
+      }
+
+      const jwtVal = document.getElementById('jwt-token').value;
+      if (jwtVal && !jwtVal.startsWith('Development Preset')) {
+        headers['Authorization'] = `Bearer ${jwtVal}`;
+      }
+
+      try {
+        const options = {
+          method: activeMethod,
+          headers
+        };
+
+        if (bodyData) {
+          options.body = JSON.stringify(bodyData);
+        }
+
+        const res = await fetch(url, options);
+        const duration = Math.round(performance.now() - startTime);
+
+        // Display HTTP status metrics
+        const statusBadge = document.getElementById('response-status');
+        statusBadge.textContent = `${res.status} ${res.statusText}`;
+        statusBadge.style.display = 'inline-block';
+        
+        let statusClass = 'status-5xx';
+        if (res.status >= 200 && res.status < 300) statusClass = 'status-2xx';
+        else if (res.status >= 400 && res.status < 500) statusClass = 'status-4xx';
+        statusBadge.className = `http-response-status ${statusClass}`;
+
+        document.getElementById('meta-status').textContent = res.status;
+        document.getElementById('meta-time').textContent = `${duration}ms`;
+
+        // Handle text or json response parsing
+        const contentType = res.headers.get('content-type');
+        let rawBody = '';
+        
+        if (res.status === 204) {
+          rawBody = '// 204 No Content - Resource successfully deleted.';
+          // If a user was deleted, refresh state if needed
+        } else if (contentType && contentType.includes('application/json')) {
+          const bodyJson = await res.json();
+          rawBody = JSON.stringify(bodyJson, null, 2);
+
+          // Proactive UX Helper: automatically store auth token if logging in
+          if (activePath === '/api/auth/login' && res.status === 200 && bodyJson.success) {
+            const token = bodyJson.data.token;
+            document.getElementById('jwt-token').value = token;
+            document.getElementById('dev-api-key').value = ''; // Clear development key to prioritize JWT
+          }
+        } else {
+          rawBody = await res.text();
+        }
+
+        consoleOutput.textContent = rawBody;
+        if (!res.ok) {
+          consoleOutput.className = 'console-output error';
+        } else {
+          consoleOutput.className = 'console-output';
+        }
+
+        // Trigger CB updates immediately if we hit the simulation endpoint
+        if (activePath.includes('/external/simulate')) {
+          updateCircuitBreakerStats();
+        }
+
+      } catch (err) {
+        const duration = Math.round(performance.now() - startTime);
+        document.getElementById('meta-status').textContent = 'ERR';
+        document.getElementById('meta-time').textContent = `${duration}ms`;
+
+        consoleOutput.className = 'console-output error';
+        consoleOutput.textContent = `Local Network Error: Failed to execute request.\n${err.message}`;
+      }
+    }
+  </script>
+</body>
+</html>
